@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Score Tracker</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+  }
+
+  input, button {
+    padding: 8px;
+    margin: 5px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+  }
+
+  th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .fail {
+    background-color: #ffb3b3;
+  }
+
+  .pass {
+    background-color: #b3ffb3;
+  }
+</style>
+</head>
+<body>
+
+<h2>Student Score Tracker</h2>
+
+<input type="text" id="studentName" placeholder="Student Name">
+
+<input type="number" id="studentScore" placeholder="Score">
+
+<button id="addBtn">Add Student</button>
+
+<button id="clearBtn">Clear All</button>
+
+<button id="sortBtn">Sort Scores ↑</button>
+
+<h3>Total Students: <span id="count">0</span></h3>
+
+<h3>Class Average: <span id="average">0</span></h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Score</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+
+  <tbody id="tableBody">
+
+  </tbody>
+</table>
+
+<script>
+
+const nameInput = document.getElementById('studentName');
+const scoreInput = document.getElementById('studentScore');
+const addBtn = document.getElementById('addBtn');
+const clearBtn = document.getElementById('clearBtn');
+const sortBtn = document.getElementById('sortBtn');
+
+const tableBody = document.getElementById('tableBody');
+const countSpan = document.getElementById('count');
+const averageSpan = document.getElementById('average');
+
+let students = [];
+let ascending = true;
+
+function updateStats() {
+
+  countSpan.textContent = students.length;
+
+  if (students.length === 0) {
+    averageSpan.textContent = 0;
+    return;
+  }
+
+  let total = 0;
+
+  students.forEach(student => {
+    total += student.score;
+  });
+
+  averageSpan.textContent =
+    (total / students.length).toFixed(2);
+}
+
+function renderTable() {
+
+  tableBody.innerHTML = '';
+
+  students.forEach((student, index) => {
+
+    const row = document.createElement('tr');
+
+    if (student.score < 50) {
+      row.classList.add('fail');
+    }
+    else if (student.score >= 70) {
+      row.classList.add('pass');
+    }
+
+    row.innerHTML = `
+      <td>${student.name}</td>
+      <td>${student.score}</td>
+      <td>
+        <button onclick="removeStudent(${index})">
+          Remove
+        </button>
+      </td>
+    `;
+
+    tableBody.appendChild(row);
+  });
+
+  updateStats();
+}
+
+function removeStudent(index) {
+  students.splice(index, 1);
+  renderTable();
+}
+
+addBtn.onclick = function() {
+
+  const name = nameInput.value.trim();
+  const score = Number(scoreInput.value);
+
+  if (name === '' || scoreInput.value === '') {
+    alert('Enter both name and score');
+    return;
+  }
+
+  students.push({
+    name,
+    score
+  });
+
+  renderTable();
+
+  nameInput.value = '';
+  scoreInput.value = '';
+};
+
+clearBtn.onclick = function() {
+  students = [];
+  renderTable();
+};
+
+sortBtn.onclick = function() {
+
+  students.sort((a, b) => {
+
+    if (ascending) {
+      return a.score - b.score;
+    }
+
+    return b.score - a.score;
+  });
+
+  ascending = !ascending;
+
+  sortBtn.textContent =
+    ascending
+      ? 'Sort Scores ↑'
+      : 'Sort Scores ↓';
+
+  renderTable();
+};
+
+</script>
+
+</body>
+</html>
